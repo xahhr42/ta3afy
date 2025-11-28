@@ -1,110 +1,280 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>خطة التعافي 6 أسابيع — يومية</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تعافي 63 – شغال 100%</title>
 <style>
-  :root { --bg:#0b1220; --card:#10192e; --muted:#99a3b3; --text:#e9eef7; --accent:#4ade80; --warn:#fbbf24; --danger:#fb7185 }
-  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial;color:var(--text);background:#0b1220}
-  header{padding:16px;border-bottom:1px solid #1f2a44;position:sticky;top:0;background:#0b1220ee}
-  h1{margin:0;font-size:18px} .wrap{max-width:1100px;margin:16px auto;padding:0 12px}
-  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
-  .card{grid-column:span 12;background:var(--card);border:1px solid #1f2a44;border-radius:14px;padding:14px}
-  @media(min-width:900px){ .half{grid-column:span 6} }
-  .btn{padding:9px 12px;border-radius:10px;border:1px solid #2a3b63;background:#0c1426;color:#e6eefb;cursor:pointer}
-  .btn.accent{background:#12311e;border-color:#1f7a3e;color:#d7ffe1} .btn.warn{background:#32240d;border-color:#9a6a10;color:#fff3cd} .btn.danger{background:#3a1521;border-color:#a61b42;color:#ffe4ea}
-  .table{width:100%;border-collapse:collapse} .table th,.table td{border-bottom:1px solid #223054;padding:6px;text-align:center;font-size:13px}
-  .bar{height:8px;background:#0c1426;border:1px solid #243352;border-radius:999px;overflow:hidden} .bar>span{display:block;height:100%;background:linear-gradient(90deg,#60a5fa,#4ade80)}
-  .bad{color:#fb7185;font-weight:bold}
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+body{font-family:'Cairo',sans-serif;background:#f8f9fa;color:#222;margin:0;line-height:1.6}
+header{background:#fff;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.1);position:sticky;top:0;z-index:10}
+h1{font-size:24px;margin:0;background:linear-gradient(90deg,#2ecc71,#3498db);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.wrap{max-width:1200px;margin:auto;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 12;background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+@media(min-width:900px){.half{grid-column:span 6}}
+.btn{padding:11px 18px;border:none;border-radius:12px;cursor:pointer;margin:4px;font-size:15px;font-weight:600}
+.btn.a{background:#2ecc71;color:#fff}
+.btn.w{background:#f39c12;color:#fff}
+.pill{padding:7px 15px;border-radius:30px;background:#e8f5e9;font-size:14px}
+.bar{height:12px;background:#eee;border-radius:6px;overflow:hidden;margin:12px 0}
+.bar span{display:block;height:100%;background:linear-gradient(90deg,#3498db,#2ecc71);transition:.6s}
+.table{width:100%;border-collapse:collapse;margin:20px 0}
+.table th{background:#f0f8ff;padding:14px}
+.table td{padding:12px;text-align:center;border-bottom:1px solid #eee}
+.tip{background:#e8f5ff;padding:18px;border-radius:12px;border-right:6px solid #3498db;margin:15px 0;font-size:16px}
+.mood{padding:14px 22px;border-radius:30px;background:#f0f0f0;cursor:pointer;transition:.3s;font-size:20px}
+.mood.active{background:#d5f5e3;border:3px solid #2ecc71}
+#chart{height:240px !important}
+dialog{background:#fff;padding:30px;border-radius:16px;border:none;box-shadow:0 15px 50px rgba(0,0,0,.4);max-width:90%;width:550px}
+dialog::backdrop{background:#000000cc}
+input[type=number]{padding:10px;border-radius:8px;border:1px solid #ccc;width:100px}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="row" style="display:flex;justify-content:space-between;align-items:center">
-    <h1>خطة التعافي 6 أسابيع</h1>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <h1>تعافي 63 🌿 – من 15 مجم إلى الحرية</h1>
     <div>
-      <button class="btn" id="openInv">مخزون</button>
-      <button class="btn" id="openRem">تذكيرات</button>
-      <button class="btn warn" id="resetStart">تغيير البداية</button>
-      <button class="btn" id="exportCsv">تصدير</button>
-      <button class="btn danger" id="wipe">مسح</button>
+      <button class="btn" id="openInv">المخزون 📦</button>
+      <button class="btn" id="prevDay">⬅ السابق</button>
+      <button class="btn" id="nextDay">التالي ➡</button>
+      <button class="btn w" id="resetStart">تاريخ البداية 📅</button>
+      <button class="btn a" id="saveDay">حفظ اليوم ✅</button>
     </div>
   </div>
-  <p>يوم: <b id="dayIdxLabel"></b>/42 — أسبوع: <b id="weekLabel"></b></p>
+  <div style="margin-top:15px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+    <span class="pill">بدء: <b id="startDateLabel"></b></span>
+    <span class="pill">يوم <b id="dayIdxLabel">1</b>/63</span>
+    <span class="pill">أسبوع <b id="weekLabel">1</b></span>
+    <span class="pill" style="background:#d5f5e3">تقدم <b id="progressText">0%</b></span>
+    <div class="bar" style="flex:1"><span id="progressBar" style="width:0%"></span></div>
+  </div>
 </header>
 
-<div class="wrap">
-  <div class="card">
-    <h3>الجرعات اليوم</h3>
-    <p id="targetsText"></p>
-    <div class="bar"><span id="progressBar" style="width:0%"></span></div>
-  </div>
+<div class="wrap"><div class="grid">
+
+  <div class="card"><h3>منحنى الانسحاب 📉</h3><canvas id="chart"></canvas></div>
+
+  <div class="card"><h3>جرعات اليوم 🎯</h3><p id="targetsText" style="font-size:20px;font-weight:700"></p></div>
 
   <div class="card">
-    <h3>تسجيل الأدوية</h3>
-    <table class="table" id="drugTable">
-      <thead><tr><th>دواء</th><th>هدف (mg)</th><th>ما أُخذ</th><th>تحذير</th></tr></thead>
-      <tbody></tbody>
+    <h3>تسجيل الجرعات</h3>
+    <table class="table">
+      <tr><th>الدواء</th><th>الهدف</th><th>أُخذ</th></tr>
+      <tr><td>إيزوبيكلون</td><td id="t_eso">15</td><td><input type="number" step="0.5" data-k="eso"></td></tr>
+      <tr><td>جابابنتين</td><td id="t_gab">2200</td><td><input type="number" step="100" data-k="gab"></td></tr>
+      <tr><td>أرمودافينيل</td><td id="t_arm">650</td><td><input type="number" step="50" data-k="arm"></td></tr>
+      <tr><td>كافيين ≤</td><td id="t_caf">350</td><td><input type="number" step="10" data-k="caf"></td></tr>
     </table>
-    <button class="btn accent" id="saveDay">حفظ اليوم</button>
-    <span id="saveMsg"></span>
+  </div>
+
+  <div class="card"><h3>نصيحة اليوم 💡</h3><div id="dailyTip" class="tip"></div></div>
+
+  <div class="card half">
+    <h3>مزاجي</h3>
+    <div style="display:flex;gap:15px;justify-content:center;margin:25px 0">
+      <span class="mood" onclick="setMood(1)">😔</span>
+      <span class="mood" onclick="setMood(2)">😰</span>
+      <span class="mood active" onclick="setMood(3)">😐</span>
+      <span class="mood" onclick="setMood(4)">🙂</span>
+      <span class="mood" onclick="setMood(5)">😁</span>
+    </div>
+    <textarea id="notes" rows="5" placeholder="ملاحظات اليوم…"></textarea>
   </div>
 
   <div class="card">
-    <h3>المخزون</h3>
+    <h3>المخزون الحالي 📦</h3>
     <table class="table" id="invTable"><tbody></tbody></table>
   </div>
-</div>
 
-<!-- مخزون -->
-<dialog id="invDlg"><form method="dialog">
-  <h3>إعداد المخزون</h3>
+</div></div>
+
+<dialog id="invDlg">
+  <h3>تعديل المخزون</h3>
   <div id="invForm"></div>
-  <button class="btn accent" id="saveInv">حفظ</button>
-</form></dialog>
+  <div style="margin-top:25px;text-align:left">
+    <button class="btn" style="background:#e74c3c" onclick="document.getElementById('invDlg').close()">إلغاء</button>
+    <button class="btn a" id="saveInv">حفظ ✅</button>
+  </div>
+</dialog>
 
-<!-- تذكيرات -->
-<dialog id="remDlg"><form method="dialog">
-  <h3>تذكيرات صوتية</h3>
-  <input id="remAM" placeholder="08:30"> صباحًا<br>
-  <input id="remPM" placeholder="18:00"> مساءً<br>
-  <label><input type="checkbox" id="remEnable"> تفعيل</label><br>
-  <button class="btn accent" id="saveRem">حفظ</button>
-</form></dialog>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-const LS_DATA="r6_data",LS_START="r6_start",LS_INV="r6_inv",LS_REM="r6_rem";
-function getStart(){let s=localStorage.getItem(LS_START);if(!s){let d=new Date();d.setHours(0,0,0,0);localStorage.setItem(LS_START,d.toISOString());s=d.toISOString()}return new Date(s)}
-function setStart(d){d.setHours(0,0,0,0);localStorage.setItem(LS_START,d.toISOString());render()}
-function dayIdx(){let st=getStart().getTime(),now=new Date();now.setHours(0,0,0,0);return Math.min(42,Math.max(1,Math.floor((now-st)/86400000)+1))}
-const weekOf=d=>Math.ceil(d/7);
-function fill(arr,s,e,v){for(let i=s;i<=e;i++)arr[i]=v}
-const targets={Praf:new Array(43).fill(0),Armo:new Array(43).fill(0),Night:new Array(43).fill(0),Gaba:new Array(43).fill(0),Caf:new Array(43).fill(0)};
-fill(targets.Praf,1,14,400);fill(targets.Praf,15,28,200);fill(targets.Praf,29,42,100);
-fill(targets.Armo,1,14,300);fill(targets.Armo,15,28,150);fill(targets.Armo,29,42,75);
-fill(targets.Night,1,14,12);fill(targets.Night,15,28,9);fill(targets.Night,29,42,6);
-fill(targets.Gaba,1,14,2400);fill(targets.Gaba,15,28,1600);fill(targets.Gaba,29,42,800);
-fill(targets.Caf,1,14,300);fill(targets.Caf,15,28,200);fill(targets.Caf,29,42,150);
-const DRUGS=[{k:"Praf",n:"Prafamax"},{k:"Armo",n:"Armodacure"},{k:"Night",n:"NightCalm"},{k:"Gaba",n:"Gabapentin"},{k:"Caf",n:"Caffeine"}];
-function load(){return JSON.parse(localStorage.getItem(LS_DATA)||"{}")}function save(o){localStorage.setItem(LS_DATA,JSON.stringify(o))}
-function gDay(i){let a=load();return a[i]||{meds:{}}}function sDay(i,d){let a=load();a[i]=d;save(a)}
-function gInv(){return JSON.parse(localStorage.getItem(LS_INV)||"{}")}function sInv(o){localStorage.setItem(LS_INV,JSON.stringify(o))}
-function render(){let d=dayIdx();document.getElementById("dayIdxLabel").textContent=d;document.getElementById("weekLabel").textContent=weekOf(d);
-let t={P:targets.Praf[d],A:targets.Armo[d],N:targets.Night[d],G:targets.Gaba[d],C:targets.Caf[d]};
-document.getElementById("targetsText").innerHTML=`Prafamax:${t.P} Armoda:${t.A} Night:${t.N} Gaba:${t.G} Caffeine≤${t.C}`;
-let tb=document.querySelector("#drugTable tbody");tb.innerHTML="";let dd=gDay(d),ach=0;
-DRUGS.forEach(dr=>{let target=targets[dr.k][d],val=(dd.meds&&dd.meds[dr.k]!==undefined)?dd.meds[dr.k]:"";
-let tr=document.createElement("tr");tr.innerHTML=`<td>${dr.n}</td><td>${target}</td>
-<td><input type="number" value="${val}" data-k="${dr.k}"></td><td id="w_${dr.k}"></td>`;tb.appendChild(tr)});
+const TOTAL_DAYS = 63;
+const LS_START = "t63_start";
+const LS_DATA = "t63_data";
+const LS_INV = "t63_inv";
+let currentDay = 1, currentMood = 3, chart = null;
+
+const targets = {
+  eso: [0,15,15,15,15,15,15,15,14,14,14,14,14,14,14,14,14,14,14,14,12,12,12,12,12,12,12,10,10,10,10,10,10,10,8,8,8,8,8,8,8,6,6,6,6,6,6,6,4,4,4,4,4,4,4,2,2,2,1,1,1,0],
+  gab: [0,2200,2200,2200,2200,2200,2200,2200,2000,2000,2000,2000,2000,2000,2000,2000,2000,2000,2000,2000,1800,1800,1800,1800,1800,1600,1600,1600,1600,1600,1600,1600,1400,1400,1400,1400,1400,1400,1400,1200,1200,1200,1200,1200,1200,1200,1000,1000,1000,1000,1000,1000,1000,800,800,800,800,800,800,800,600,600,600,300,300,300,0],
+  arm: [0,650,650,650,650,650,650,650,600,600,600,600,600,600,600,600,600,600,600,600,550,550,550,550,550,500,500,500,500,500,500,500,400,400,400,400,400,400,400,300,300,300,300,300,300,300,200,200,200,200,200,200,200,100,100,100,100,100,100,100,50,50,50,0,0,0,0],
+  caf: [0,350,350,350,350,350,350,350,300,300,300,300,300,300,300,300,300,300,300,300,250,250,250,250,250,200,200,200,200,200,200,200,150,150,150,150,150,150,150,100,100,100,100,100,100,100,75,75,75,75,75,75,75,50,50,50,50,50,50,50,30,30,30,10,10,10,0]
+};
+
+const drugInfo = {
+  eso: {name:"إيزوبيكلون", mg:3, tabsPerBox:30},
+  gab: {name:"جابابنتين", mg:800, tabsPerBox:30},
+  arm: {name:"أرمودافينيل", mg:150, tabsPerBox:30}
+};
+
+const tips = ["اشرب 4-5 لتر ماء","مغنيسيوم جلايسينات قبل النوم","20-30 دقيقة مشي يوميًا","لا كافيين بعد 2 ظهرًا","حمام دافئ + ملح إبسوم","تنفس 4-7-8","أوميجا-3 عالي EPA","مواعيد نوم ثابتة","ل-ثيانين 200-400 مجم","كويتابكس 25 فقط عند الضرورة القصوى"];
+
+function getStartDate() {
+  let s = localStorage.getItem(LS_START);
+  if (!s) {
+    let d = new Date(); d.setHours(0,0,0,0);
+    localStorage.setItem(LS_START, d.toISOString());
+    s = d.toISOString();
+  }
+  return new Date(s);
 }
-document.getElementById("saveDay").onclick=()=>{let d=dayIdx(),dd=gDay(d);dd.meds=dd.meds||{};
-document.querySelectorAll("#drugTable input").forEach(inp=>{let k=inp.dataset.k,v=inp.value?Number(inp.value):"";dd.meds[k]=v;let target=targets[k][d];let w=document.getElementById("w_"+k);if(v!=""&&v>target){w.textContent="تجاوز";w.className="bad"}else{w.textContent=""}});
-sDay(d,dd);document.getElementById("saveMsg").textContent="تم ✅";setTimeout(()=>document.getElementById("saveMsg").textContent="",1500);render()};
-document.getElementById("resetStart").onclick=()=>{let s=prompt("YYYY-MM-DD");if(!s)return;let d=new Date(s);if(!isNaN(d))setStart(d)};
-document.getElementById("wipe").onclick=()=>{if(confirm("مسح؟")){localStorage.removeItem(LS_DATA);render()}};
-document.getElementById("exportCsv").onclick=()=>{let all=load();let csv="Day,Praf,Armo,Night,Gaba,Caf\\n";for(let d=1;d<=42;d++){let m=all[d]?.meds||{};csv+=`${d},${m.Praf||""},${m.Armo||""},${m.Night||""},${m.Gaba||""},${m.Caf||""}\\n`}let blob=new Blob([csv],{type:"text/csv"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="r6.csv";a.click()};
+
+function getCurrentDay() {
+  const diff = Date.now() - getStartDate().getTime();
+  const day = Math.floor(diff / 86400000) + 1;
+  return Math.min(TOTAL_DAYS, Math.max(1, day));
+}
+
+function loadDayData(d) {
+  const a = JSON.parse(localStorage.getItem(LS_DATA) || "{}");
+  return a[d] || {med:{}, mood:3, notes:""};
+}
+
+function saveDayData(d, o) {
+  const a = JSON.parse(localStorage.getItem(LS_DATA) || "{}");
+  a[d] = o;
+  localStorage.setItem(LS_DATA, JSON.stringify(a));
+}
+
+function renderChart() {
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('chart'), {
+    type: 'line',
+    data: {
+      labels: Array.from({length:TOTAL_DAYS},(_,i)=>i+1),
+      datasets: [
+        {label:'إيزوبيكلون', data:targets.eso.slice(1), borderColor:'#e74c3c', tension:0.4},
+        {label:'جابابنتين ÷100', data:targets.gab.slice(1).map(x=>x/100), borderColor:'#f39c12', tension:0.4},
+        {label:'أرمودافينيل', data:targets.arm.slice(1), borderColor:'#3498db', tension:0.4}
+      ]
+    },
+    options: {plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}, maintainAspectRatio:false}
+  });
+}
+
+function renderInventory() {
+  let inv = JSON.parse(localStorage.getItem(LS_INV) || "{}");
+  if (Object.keys(inv).length === 0) {
+    inv = {eso:{boxes:6,loose:0}, gab:{boxes:4,loose:0}, arm:{boxes:3,loose:0}};
+    localStorage.setItem(LS_INV, JSON.stringify(inv));
+  }
+  const tbody = document.querySelector("#invTable tbody");
+  tbody.innerHTML = "";
+  Object.keys(drugInfo).forEach(k => {
+    const i = drugInfo[k];
+    const cur = inv[k];
+    const totalTabs = cur.boxes * i.tabsPerBox + cur.loose;
+    const totalMg = totalTabs * i.mg;
+    let needed = 0;
+    for (let d = currentDay; d <= TOTAL_DAYS; d++) needed += targets[k][d];
+    const daysLeft = needed === 0 ? "∞" : Math.floor(totalMg / needed * (TOTAL_DAYS-currentDay+1));
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><b>${i.name}</b></td><td>${totalTabs} قرص</td><td>${totalMg.toLocaleString()} مجم</td><td><b>${daysLeft}</b> يوم</td><td style="font-size:26px">${daysLeft<10 && daysLeft!=="∞" ? "⚠️" : "✅"}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function render() {
+  currentDay = getCurrentDay();
+
+  document.getElementById("dayIdxLabel").textContent = currentDay;
+  document.getElementById("weekLabel").textContent = Math.ceil(currentDay/7);
+  document.getElementById("progressText").textContent = Math.round((currentDay-1)/(TOTAL_DAYS-1)*100) + "%";
+  document.getElementById("progressBar").style.width = (currentDay-1)/(TOTAL_DAYS-1)*100 + "%";
+  document.getElementById("startDateLabel").textContent = getStartDate().toLocaleDateString('ar-EG');
+
+  document.getElementById("t_eso").textContent = targets.eso[currentDay];
+  document.getElementById("t_gab").textContent = targets.gab[currentDay];
+  document.getElementById("t_arm").textContent = targets.arm[currentDay];
+  document.getElementById("t_caf").textContent = targets.caf[currentDay];
+
+  document.getElementById("targetsText").innerHTML = `إيزوبيكلون <b>${targets.eso[currentDay]}</b> مجم • جابابنتين <b>${targets.gab[currentDay]}</b> • أرمودافينيل <b>${targets.arm[currentDay]}</b> • كافيين ≤ <b>${targets.caf[currentDay]}</b>`;
+
+  document.getElementById("dailyTip").innerHTML = "💡 <b>نصيحة اليوم:</b><br>" + tips[(currentDay-1) % tips.length];
+
+  const data = loadDayData(currentDay);
+  ["eso","gab","arm","caf"].forEach(k => {
+    document.querySelector(`input[data-k="${k}"]`).value = data.med[k] || "";
+  });
+  document.getElementById("notes").value = data.notes || "";
+  setMood(data.mood || 3);
+
+  renderChart();
+  renderInventory();
+}
+
+function setMood(m) {
+  currentMood = m;
+  document.querySelectorAll('.mood').forEach((e,i) => e.classList.toggle('active', i===m-1));
+}
+
+document.getElementById("saveDay").onclick = () => {
+  const data = {med:{}, mood:currentMood, notes:document.getElementById("notes").value};
+  ["eso","gab","arm","caf"].forEach(k => {
+    let v = document.querySelector(`input[data-k="${k}"]`).value;
+    data.med[k] = v==="" ? null : Number(v);
+  });
+  saveDayData(currentDay, data);
+  alert("تم الحفظ بنجاح ✅");
+};
+
+document.getElementById("prevDay").onclick = () => { currentDay = Math.max(1, currentDay-1); render(); };
+document.getElementById("nextDay").onclick = () => { currentDay = Math.min(TOTAL_DAYS, currentDay+1); render(); };
+
+document.getElementById("resetStart").onclick = () => {
+  const s = prompt("تاريخ البداية (YYYY-MM-DD)", getStartDate().toISOString().slice(0,10));
+  if (s) {
+    localStorage.setItem(LS_START, new Date(s+"T00:00").toISOString());
+    render();
+  }
+};
+
+document.getElementById("openInv").onclick = () => {
+  const inv = JSON.parse(localStorage.getItem(LS_INV) || "{}");
+  let html = "";
+  Object.keys(drugInfo).forEach(k => {
+    const i = drugInfo[k];
+    const cur = inv[k] || {boxes:0, loose:0};
+    html += `<div style="margin:20px 0;padding:20px;background:#f8f9fa;border-radius:12px">
+      <h4>${i.name} (${i.mg} مجم – ${i.tabsPerBox} قرص/علبة)</h4>
+      عدد العلب: <input type="number" value="${cur.boxes}" data-k="${k}" data-f="boxes"><br><br>
+      أقراص مفردة: <input type="number" value="${cur.loose}" data-k="${k}" data-f="loose">
+    </div>`;
+  });
+  document.getElementById("invForm").innerHTML = html;
+  document.getElementById("invDlg").showModal();
+};
+
+document.getElementById("saveInv").onclick = () => {
+  const inv = {};
+  document.querySelectorAll("#invForm input").forEach(i => {
+    const k = i.dataset.k;
+    const f = i.dataset.f;
+    if (!inv[k]) inv[k] = {};
+    inv[k][f] = Number(i.value) || 0;
+  });
+  localStorage.setItem(LS_INV, JSON.stringify(inv));
+  document.getElementById("invDlg").close();
+  renderInventory();
+  alert("تم حفظ المخزون ✅");
+};
+
 render();
+setInterval(() => { if (getCurrentDay() !== currentDay) render(); }, 60000);
 </script>
 </body>
 </html>
